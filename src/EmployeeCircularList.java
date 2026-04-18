@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 /**
  *
  * @author Janice
@@ -159,6 +160,59 @@ public class EmployeeCircularList implements EmployeeADT {
 
     return listData;
   }
+
+  @Override
+  public ArrayList < Employee > getAllEmployeesReverse() {
+
+    ArrayList < Employee > reverseList = new ArrayList < > ();
+    ArrayList < Employee > listData = getAllEmployees();
+
+    for (int i = listData.size() - 1; i >= 0; i--) {
+      reverseList.add(listData.get(i));
+    }
+
+    return reverseList;
+  }
+
+  @Override
+  public int getEmployeeCount() {
+    return getAllEmployees().size();
+  }
+
+  @Override
+  public Employee getFirstEmployee() {
+
+    if (head == null) return null;
+
+    return head.data;
+  }
+
+  @Override
+  public Employee getLastEmployee() {
+
+    if (tail == null) return null;
+
+    return tail.data;
+  }
+
+  @Override
+  public LinkedHashMap < String, Integer > getDepartmentSummary() {
+
+    LinkedHashMap < String, Integer > summary = new LinkedHashMap < > ();
+
+    if (head == null) return summary;
+
+    Node temp = head;
+
+    do {
+      String dept = temp.data.department;
+      summary.put(dept, summary.getOrDefault(dept, 0) + 1);
+      temp = temp.next;
+    } while (temp != head);
+
+    return summary;
+  }
+
   @Override
   public boolean isDuplicateId(String id) {
 

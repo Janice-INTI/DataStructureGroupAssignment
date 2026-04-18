@@ -5,6 +5,7 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.LinkedHashMap;
 /**
  *
  * @author Janice
@@ -14,6 +15,7 @@ public class EmployeeUI extends JFrame {
 
   JTextField txtId, txtName, txtDept, txtJob, txtSalary, txtDeleteId;
   DefaultTableModel model;
+  JTextArea txtReport;
 
   public EmployeeUI() {
 
@@ -26,6 +28,7 @@ public class EmployeeUI extends JFrame {
     tab.add("Insert", insertPanel());
     tab.add("Delete", deletePanel());
     tab.add("Search/ View All", tablePanel());
+    tab.add("Reports", reportPanel());
 
     add(tab);
 
@@ -116,11 +119,13 @@ public class EmployeeUI extends JFrame {
     JTextField txtSearch = new JTextField(15);
     JButton btnSearch = new JButton("Search");
     JButton refresh = new JButton("Refresh");
+    JButton reverseView = new JButton("Reverse View");
 
     top.add(new JLabel("Search (ID / Name):"));
     top.add(txtSearch);
     top.add(btnSearch);
     top.add(refresh);
+    top.add(reverseView);
 
     // ================= SEARCH ACTION =================
     btnSearch.addActionListener(e -> {
@@ -160,9 +165,33 @@ public class EmployeeUI extends JFrame {
     // ================= REFRESH ACTION =================
     refresh.addActionListener(e -> refreshTable());
 
+    // ================= REVERSE ACTION =================
+    reverseView.addActionListener(e -> refreshTableReverse());
+
     // ================= ADD COMPONENTS =================
     p.add(top, BorderLayout.NORTH);
     p.add(new JScrollPane(table), BorderLayout.CENTER);
+
+    return p;
+  }
+
+  // ===================== REPORT TAB =====================
+  private JPanel reportPanel() {
+
+    JPanel p = new JPanel(new BorderLayout(10, 10));
+    JPanel top = new JPanel();
+
+    JButton btnGenerate = new JButton("Generate Report");
+    top.add(btnGenerate);
+
+    txtReport = new JTextArea();
+    txtReport.setEditable(false);
+    txtReport.setFont(new Font("Monospaced", Font.PLAIN, 13));
+
+    btnGenerate.addActionListener(e -> generateReport());
+
+    p.add(top, BorderLayout.NORTH);
+    p.add(new JScrollPane(txtReport), BorderLayout.CENTER);
 
     return p;
   }
@@ -201,6 +230,8 @@ public class EmployeeUI extends JFrame {
 
       list.insertRecord(e);
 
+      refreshTable();
+
       showDialog("Inserted successfully");
 
     } catch (NumberFormatException ex) {
@@ -214,7 +245,10 @@ public class EmployeeUI extends JFrame {
       String id = txtDeleteId.getText();
 
       if (list.deleteRecord(id))
+      {
+        refreshTable();
         showDialog("Deleted");
+      }
       else
         showDialog("Not found");
 
@@ -233,6 +267,48 @@ public class EmployeeUI extends JFrame {
         e.id, e.name, e.department, e.jobTitle, e.salary
       });
     }
+  }
+
+  void refreshTableReverse() {
+
+    model.setRowCount(0);
+
+    for (Employee e: list.getAllEmployeesReverse()) {
+
+      model.addRow(new Object[] {
+        e.id, e.name, e.department, e.jobTitle, e.salary
+      });
+    }
+  }
+
+  void generateReport() {
+
+    StringBuilder sb = new StringBuilder();
+    sb.append("Employee Report\n");
+    sb.append("==============================\n");
+    sb.append("Total Number of Employees: ").append(list.getEmployeeCount()).append("\n\n");
+
+    Employee first = list.getFirstEmployee();
+    Employee last = list.getLastEmployee();
+
+    sb.append("First Record:\n");
+    sb.append(first == null ? "-\n\n" : first.toString() + "\n\n");
+
+    sb.append("Last Record:\n");
+    sb.append(last == null ? "-\n\n" : last.toString() + "\n\n");
+
+    sb.append("Department Summary:\n");
+    LinkedHashMap < String, Integer > summary = list.getDepartmentSummary();
+
+    if (summary.isEmpty()) {
+      sb.append("-\n");
+    } else {
+      for (String dept: summary.keySet()) {
+        sb.append(dept).append(": ").append(summary.get(dept)).append("\n");
+      }
+    }
+
+    txtReport.setText(sb.toString());
   }
 
   void showDialog(String msg) {
